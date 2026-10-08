@@ -1,0 +1,8 @@
+# Real-Time Facial Expression Recognition Dependencies
+opencv-python>=4.8.0
+onnxruntime>=1.16.0
+numpy>=1.24.0
+fastapi>=0.100.0
+uvicorn>=0.23.0
+pillow>=10.0.0
+pydantic>=2.0.0

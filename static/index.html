@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Facial Expression Recognition AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-branding">
+                <div class="logo-badge">
+                    <span class="pulsing-dot"></span>
+                    <span class="logo-icon">👁️</span>
+                </div>
+                <div>
+                    <h1>Facial Expression Recognition</h1>
+                    <p class="subtitle">Computer Vision & Deep Learning AI Engine</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="status-item">
+                    <span class="status-label">Engine</span>
+                    <span class="status-badge" id="badgeEngine">ONNX Runtime</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Detector</span>
+                    <span class="status-badge" id="badgeDetector">OpenCV YuNet</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Active Model</span>
+                    <span class="status-badge active" id="badgeModel">FERPlus CNN</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Column: Video Viewport & Controls -->
+            <div class="viewport-card">
+                <div class="viewport-header">
+                    <div class="mode-toggles">
+                        <button class="mode-btn active" id="btnModeClient">🌐 Browser Camera</button>
+                        <button class="mode-btn" id="btnModeServer">🖥️ Server Stream</button>
+                    </div>
+                    <div class="telemetry-badges">
+                        <span class="tele-badge" id="teleFps">-- FPS</span>
+                        <span class="tele-badge" id="teleLat">-- ms</span>
+                        <span class="tele-badge" id="teleFaces">0 Faces</span>
+                    </div>
+                </div>
+
+                <div class="video-container">
+                    <!-- Client Camera Canvas / Video -->
+                    <video id="clientVideo" autoplay playsinline muted></video>
+                    <canvas id="clientCanvas"></canvas>
+                    <!-- Server Stream Image -->
+                    <img id="serverStream" src="" alt="Server Video Stream" style="display: none;">
+                    
+                    <div class="video-overlay-msg" id="cameraPrompt">
+                        <div class="prompt-icon">📷</div>
+                        <p id="cameraPromptMessage">Camera is currently off</p>
+                        <button class="btn btn-primary" id="btnStartCam">Start Camera</button>
+                    </div>
+                    <div class="video-status" id="videoStatus" role="status" aria-live="polite"></div>
+                </div>
+
+                <div class="viewport-footer">
+                    <div class="footer-actions">
+                        <button class="btn btn-primary" id="btnCapture">📸 Take Snapshot</button>
+                        <button class="btn btn-secondary" id="btnToggleCam">⏹️ Stop Camera</button>
+                    </div>
+                    <div class="view-options">
+                        <label class="toggle-control">
+                            <input type="checkbox" id="chkLandmarks" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Landmarks</span>
+                        </label>
+                        <label class="toggle-control">
+                            <input type="checkbox" id="chkHud" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">In-Video HUD</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Emotion Analytics & Live Feedback -->
+            <div class="analytics-card">
+                <!-- Dominant Emotion Big Widget -->
+                <div class="dominant-widget">
+                    <div class="emoji-avatar" id="domEmoji">😐</div>
+                    <div class="dominant-details">
+                        <span class="dominant-tag">CURRENT REACTION</span>
+                        <h2 class="dominant-name" id="domLabel">Neutral</h2>
+                        <div class="conf-bar-wrapper">
+                            <div class="conf-bar-fill" id="domConfBar" style="width: 50%;"></div>
+                        </div>
+                        <span class="conf-text" id="domConfText">Confidence: 0.0%</span>
+                    </div>
+                </div>
+
+                <!-- Probability Spectrum Bars -->
+                <div class="spectrum-section">
+                    <h3 class="section-title">Live Emotion Spectrum</h3>
+                    <div class="spectrum-bars" id="spectrumBars">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <!-- Live Timeline Chart -->
+                <div class="chart-section">
+                    <h3 class="section-title">Emotion Dynamics (Real-Time Timeline)</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- AI Parameters & Settings -->
+                <div class="settings-section">
+                    <h3 class="section-title">Model & Inference Controls</h3>
+                    <div class="control-row">
+                        <label for="selectModel">Emotion Classifier Model:</label>
+                        <select id="selectModel" class="styled-select">
+                            <option value="ferplus">FERPlus CNN (Ultra Fast, 8 Emotions, 35+ FPS)</option>
+                            <option value="vit">Vision Transformer (ViT, High Accuracy, 7 Emotions)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <div class="control-label-row">
+                            <label for="rangeSmoothing">Temporal Smoothing (EMA):</label>
+                            <span class="range-val" id="valSmoothing">0.65</span>
+                        </div>
+                        <input type="range" id="rangeSmoothing" min="0.1" max="1.0" step="0.05" value="0.65" class="styled-slider">
+                    </div>
+                    <div class="control-row">
+                        <div class="control-label-row">
+                            <label for="rangeThresh">Face Detection Threshold:</label>
+                            <span class="range-val" id="valThresh">0.60</span>
+                        </div>
+                        <input type="range" id="rangeThresh" min="0.3" max="0.95" step="0.05" value="0.60" class="styled-slider">
+                    </div>
+                </div>
+
+                <!-- Snapshot History Strip -->
+                <div class="snapshots-section">
+                    <div class="section-header-row">
+                        <h3 class="section-title">Saved Snapshots</h3>
+                        <span class="badge-count" id="snapCount">0</span>
+                    </div>
+                    <div class="snapshots-strip" id="snapshotsStrip">
+                        <div class="empty-snaps">No snapshots yet. Click "Take Snapshot" to capture.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
